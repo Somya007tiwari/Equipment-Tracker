@@ -1,30 +1,62 @@
 # EyeROV Equipment Tracker
 
-A full-stack web application for tracking marine robotics equipment inventory and live operational statuses in real time. Built as a take-home assignment for a Full Stack Developer Internship.
+A full-stack web application built to track marine robotics equipment inventory and operational status in real time. Designed as a take-home internship assignment, it provides a clean dashboard for teams to manage underwater ROVs, sensors, and support gear with instant multi-tab synchronization.
+
+---
+
+## Live Demo
+
+- **Live Frontend (Vercel):** https://eyerov-equipment-tracker-eta.vercel.app/
+- **Backend API (Render):** https://eyerov-equipment-tracker-api.onrender.com
+- **Backend Health Check:** https://eyerov-equipment-tracker-api.onrender.com/api/health
+- **GitHub Repository:** https://github.com/Somya007tiwari/Equipment-Tracker
+
+> Note: The backend is hosted on Render's free tier, so the first request after inactivity may take ~30–50 seconds while the server wakes up.
+
+---
+
+## Project Overview
+
+Marine robotics operations require accurate visibility into which ROVs, sonars, tethers, and accessories are **Available**, **In Use**, or **Under Maintenance**. The **EyeROV Equipment Tracker** centralizes inventory records in PostgreSQL (hosted on Neon), secures access with JWT authentication, and broadcasts every inventory or status change to all connected browser sessions in real time via Socket.IO.
+
+---
 
 ## Main Features
 
-- **User Authentication:** Registration, login, and session verification using bcryptjs password hashing and JWT tokens.
-- **Protected Dashboard:** Authenticated access with summary statistics (Total, Available, In Use, Under Maintenance).
-- **Equipment Management (CRUD):** Add, view, edit, delete, and update equipment status stored in PostgreSQL.
-- **Search & Status Filtering:** Search equipment by name and filter by status.
-- **Real-Time Sync (Socket.IO):** Changes broadcast instantly to all connected browser tabs.
-- **Responsive UI:** Clean navy-and-white layout supporting desktop, tablet, and mobile screens.
+- **User Registration and Login:** Secure account creation and sign-in with `bcryptjs` password hashing.
+- **JWT-based Authentication:** Protects API routes and Socket.IO connections, with automatic session verification (`/api/auth/me`) on startup.
+- **Equipment Management (CRUD):** Add, view, edit, and delete equipment records persisted in PostgreSQL.
+- **Equipment Status Tracking:** Quick status updates across `Available`, `In Use`, and `Under Maintenance`, paired with live summary statistics, name search, and status filtering.
+- **Real-Time Updates using Socket.IO:** Creating, editing, changing status, or deleting equipment updates all open browser tabs automatically without refreshing.
+- **PostgreSQL Database Integration:** Automatic table verification on startup (`users` and `equipment`) with parameterized SQL queries and SSL support for Neon.
 
-## Technology Stack
+---
 
-- **Backend:** Node.js, Express.js, PostgreSQL, Socket.IO, JWT, bcryptjs, dotenv, cors.
-- **Frontend:** React.js, Vite, React Router, socket.io-client, CSS.
+## Tech Stack
 
-## Installation & Setup
+- **Frontend:** React.js, Vite, React Router, `socket.io-client`, Plain CSS
+- **Backend:** Node.js, Express.js, Socket.IO
+- **Database:** PostgreSQL, Neon Database (`pg`)
+- **Authentication & Security:** JWT (`jsonwebtoken`), `bcryptjs`, `dotenv`, `cors`
+
+---
+
+## Local Setup & Installation
 
 ### Prerequisites
 
-- Node.js (v18+ recommended)
-- npm
-- PostgreSQL or a cloud PostgreSQL database such as Neon
+- **Node.js** (v18+ recommended)
+- **npm**
+- **PostgreSQL** (local instance or a cloud PostgreSQL database such as **Neon**)
 
-### 1. Backend Setup
+### 1. Clone the Repository
+
+```powershell
+git clone https://github.com/Somya007tiwari/Equipment-Tracker.git
+cd Equipment-Tracker
+```
+
+### 2. Backend Setup
 
 ```powershell
 cd backend
@@ -32,9 +64,21 @@ npm install
 Copy-Item .env.example .env
 ```
 
-Configure `backend/.env` with your database credentials and a strong random JWT secret.
+Update `backend/.env` with your PostgreSQL/Neon credentials and a strong random `JWT_SECRET`:
 
-### 2. Frontend Setup
+```env
+PORT=5000
+CLIENT_URL=http://localhost:5173
+DB_HOST=your_database_host
+DB_PORT=5432
+DB_NAME=your_database_name
+DB_USER=your_database_user
+DB_PASSWORD=your_database_password
+JWT_SECRET=your_super_secret_jwt_key
+JWT_EXPIRES_IN=7d
+```
+
+### 3. Frontend Setup
 
 ```powershell
 cd ../frontend
@@ -42,103 +86,88 @@ npm install
 Copy-Item .env.example .env
 ```
 
-### 3. Environment Variables
-
-Backend (`backend/.env`):
-
-```env
-PORT=5000
-CLIENT_URL=http://localhost:5173
-DB_HOST=localhost
-DB_PORT=5432
-DB_NAME=eyerov_equipment_db
-DB_USER=postgres
-DB_PASSWORD=your_database_password
-JWT_SECRET=your_secret_key
-JWT_EXPIRES_IN=7d
-```
-
-Frontend (`frontend/.env`):
+Update `frontend/.env` (defaults to `http://localhost:5000` locally):
 
 ```env
 VITE_API_URL=http://localhost:5000
 ```
 
-Never commit actual `.env` files or real credentials.
+> Never commit actual `.env` files, database credentials, or JWT secrets.
 
-## Running the Project Locally
+---
 
-**Terminal 1 — Backend**
+## Running Locally
+
+Open **two** terminals:
+
+**Terminal 1 — Start the Backend (`http://localhost:5000`):**
 
 ```powershell
 cd backend
 npm run dev
 ```
 
-**Terminal 2 — Frontend**
+**Terminal 2 — Start the Frontend (`http://localhost:5173`):**
 
 ```powershell
 cd frontend
 npm run dev
 ```
 
-Open `http://localhost:5173`.
+Open **http://localhost:5173** in two browser tabs to test real-time synchronization.
 
-To test real-time synchronization, open the application in two browser tabs.
+### Optional Socket.IO Verification Script
 
-### Socket.IO Test
-
-With the backend running:
+While the backend is running locally:
 
 ```powershell
 cd backend
 node test-socket.js
 ```
 
+---
+
 ## API Endpoints
 
-| Method | Endpoint                    | Description             |
-| ------ | --------------------------- | ----------------------- |
-| POST   | `/api/auth/register`        | Register a user         |
-| POST   | `/api/auth/login`           | Login                   |
-| GET    | `/api/auth/me`              | Get authenticated user  |
-| POST   | `/api/equipment`            | Add equipment           |
-| GET    | `/api/equipment`            | Get all equipment       |
-| GET    | `/api/equipment/:id`        | Get equipment by ID     |
-| PUT    | `/api/equipment/:id`        | Update equipment        |
-| PATCH  | `/api/equipment/:id/status` | Update equipment status |
-| DELETE | `/api/equipment/:id`        | Delete equipment        |
+| Method | Endpoint                    | Auth | Description                 |
+| ------ | --------------------------- | ---- | --------------------------- |
+| GET    | `/api/health`               | No   | Server and database health  |
+| POST   | `/api/auth/register`        | No   | Register a new user         |
+| POST   | `/api/auth/login`           | No   | Log in and receive a JWT    |
+| GET    | `/api/auth/me`              | JWT  | Get authenticated user info |
+| POST   | `/api/equipment`            | JWT  | Add new equipment           |
+| GET    | `/api/equipment`            | JWT  | Get all equipment           |
+| GET    | `/api/equipment/:id`        | JWT  | Get equipment by ID         |
+| PUT    | `/api/equipment/:id`        | JWT  | Update equipment details    |
+| PATCH  | `/api/equipment/:id/status` | JWT  | Update equipment status     |
+| DELETE | `/api/equipment/:id`        | JWT  | Delete equipment            |
 
-Equipment API routes require JWT authentication.
+---
 
 ## Socket.IO Real-Time Events
+
+Socket connections require a valid JWT in `socket.handshake.auth.token` and emit events only after PostgreSQL operations succeed:
 
 - `equipment:created`
 - `equipment:updated`
 - `equipment:statusUpdated`
 - `equipment:deleted`
 
-Socket connections require a valid JWT.
+---
 
-## Database
+## Database & Security
 
-PostgreSQL stores user and equipment records. Database tables are verified or created automatically when the backend starts.
+- Tables (`users` and `equipment`) are created automatically if missing via `backend/src/config/initDb.js`.
+- SSL (`rejectUnauthorized: false`) is enabled in `backend/src/config/db.js` for cloud PostgreSQL hosts like Neon.
+- Passwords are hashed with `bcryptjs` (never stored or returned in plain text), SQL queries are parameterized, and `.env` files are excluded via `.gitignore`.
 
-Cloud PostgreSQL providers such as Neon are supported through SSL configuration.
-
-## Security
-
-- Passwords are hashed using bcryptjs.
-- JWT authentication protects private routes.
-- Environment variables store sensitive configuration.
-- Actual `.env` files are excluded from Git.
+---
 
 ## Author
 
-**Somya Tiwari**
-
+**Somya Tiwari**  
 GitHub: https://github.com/Somya007tiwari
 
 ---
 
-Built with React.js, Node.js, Express.js, PostgreSQL, and Socket.IO.
+Built with React.js, Vite, Node.js, Express.js, PostgreSQL (Neon), JWT, and Socket.IO.
