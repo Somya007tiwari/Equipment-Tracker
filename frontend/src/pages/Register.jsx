@@ -81,6 +81,7 @@ function Register() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               disabled={isSubmitting}
+              maxLength={100}
               required
             />
           </div>
@@ -94,6 +95,7 @@ function Register() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               disabled={isSubmitting}
+              maxLength={255}
               required
             />
           </div>

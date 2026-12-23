@@ -28,11 +28,11 @@ async function register(req, res) {
     const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
     const password = typeof req.body?.password === 'string' ? req.body.password : '';
 
-    if (name.length < 2) {
-      return res.status(400).json({ message: 'Name must be at least 2 characters long' });
+    if (name.length < 2 || name.length > 100) {
+      return res.status(400).json({ message: 'Name must be between 2 and 100 characters long' });
     }
-    if (!EMAIL_REGEX.test(email)) {
-      return res.status(400).json({ message: 'Please enter a valid email address' });
+    if (!EMAIL_REGEX.test(email) || email.length > 255) {
+      return res.status(400).json({ message: 'Please enter a valid email address (max 255 characters)' });
     }
     if (password.length < 6) {
       return res.status(400).json({ message: 'Password must be at least 6 characters long' });

@@ -2,6 +2,8 @@ const { pool } = require('../config/db');
 const { emitEquipmentEvent } = require('../socket/socket');
 
 const ALLOWED_STATUSES = ['Available', 'In Use', 'Under Maintenance'];
+const MAX_NAME_LENGTH = 150;
+const MAX_TYPE_LENGTH = 100;
 
 function parseEquipmentId(idParam) {
   if (!/^\d+$/.test(String(idParam))) {
@@ -15,6 +17,25 @@ function getTrimmedText(value) {
   return typeof value === 'string' ? value.trim() : '';
 }
 
+function validateEquipmentFields(name, type, status, validateStatus) {
+  if (!name) {
+    return 'Equipment name is required';
+  }
+  if (name.length > MAX_NAME_LENGTH) {
+    return `Equipment name must be ${MAX_NAME_LENGTH} characters or fewer`;
+  }
+  if (!type) {
+    return 'Equipment type is required';
+  }
+  if (type.length > MAX_TYPE_LENGTH) {
+    return `Equipment type must be ${MAX_TYPE_LENGTH} characters or fewer`;
+  }
+  if (validateStatus && !ALLOWED_STATUSES.includes(status)) {
+    return `Invalid status. Allowed values: ${ALLOWED_STATUSES.join(', ')}`;
+  }
+  return null;
+}
+
 async function createEquipment(req, res) {
   try {
     const name = getTrimmedText(req.body?.name);
@@ -22,16 +43,9 @@ async function createEquipment(req, res) {
     const rawStatus = req.body?.status;
     const status = rawStatus === undefined ? 'Available' : getTrimmedText(rawStatus);
 
-    if (!name) {
-      return res.status(400).json({ message: 'Equipment name is required' });
-    }
-    if (!type) {
-      return res.status(400).json({ message: 'Equipment type is required' });
-    }
-    if (!ALLOWED_STATUSES.includes(status)) {
-      return res.status(400).json({
-        message: `Invalid status. Allowed values: ${ALLOWED_STATUSES.join(', ')}`,
-      });
+    const validationError = validateEquipmentFields(name, type, status, true);
+    if (validationError) {
+      return res.status(400).json({ message: validationError });
     }
 
     const result = await pool.query(
@@ -106,16 +120,9 @@ async function updateEquipment(req, res) {
     const hasStatus = req.body?.status !== undefined;
     const status = hasStatus ? getTrimmedText(req.body.status) : null;
 
-    if (!name) {
-      return res.status(400).json({ message: 'Equipment name is required' });
-    }
-    if (!type) {
-      return res.status(400).json({ message: 'Equipment type is required' });
-    }
-    if (hasStatus && !ALLOWED_STATUSES.includes(status)) {
-      return res.status(400).json({
-        message: `Invalid status. Allowed values: ${ALLOWED_STATUSES.join(', ')}`,
-      });
+    const validationError = validateEquipmentFields(name, type, status, hasStatus);
+    if (validationError) {
+      return res.status(400).json({ message: validationError });
     }
 
     const result = await pool.query(

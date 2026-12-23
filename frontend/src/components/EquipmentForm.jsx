@@ -79,6 +79,7 @@ function EquipmentForm({ editingItem, onSubmit, onCancelEdit, isSubmitting }) {
             value={name}
             onChange={(e) => setName(e.target.value)}
             disabled={isSubmitting}
+            maxLength={150}
             required
           />
         </div>
@@ -92,6 +93,7 @@ function EquipmentForm({ editingItem, onSubmit, onCancelEdit, isSubmitting }) {
             value={type}
             onChange={(e) => setType(e.target.value)}
             disabled={isSubmitting}
+            maxLength={100}
             required
           />
         </div>

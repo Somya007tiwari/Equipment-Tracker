@@ -4,9 +4,13 @@ const { verifyJwtToken } = require('../middleware/authMiddleware');
 let ioInstance = null;
 
 function initSocket(httpServer) {
+  const allowedOrigins = process.env.CLIENT_URL
+    ? process.env.CLIENT_URL.split(',').map((origin) => origin.trim()).filter(Boolean)
+    : '*';
+
   ioInstance = new Server(httpServer, {
     cors: {
-      origin: process.env.CLIENT_URL || '*',
+      origin: allowedOrigins,
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
     },
   });
