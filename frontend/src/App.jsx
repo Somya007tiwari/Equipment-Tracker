@@ -3,7 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import Dashboard from './pages/Dashboard';
 import Login from './pages/Login';
 import Register from './pages/Register';
-import { authApi, clearToken, getToken } from './services/api';
+import { authApi, clearToken, getToken, wakeUpServer } from './services/api';
 import { disconnectSocket } from './services/socket';
 
 function App() {
@@ -14,6 +14,7 @@ function App() {
     async function verifySavedSession() {
       const token = getToken();
       if (!token) {
+        wakeUpServer();
         setIsCheckingAuth(false);
         return;
       }

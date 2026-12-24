@@ -1,16 +1,13 @@
 const express = require('express');
 const cors = require('cors');
 const { testDbConnection } = require('./config/db');
+const { getAllowedOrigins } = require('./config/cors');
 const authRoutes = require('./routes/authRoutes');
 const equipmentRoutes = require('./routes/equipmentRoutes');
 
 const app = express();
 
-const allowedOrigins = process.env.CLIENT_URL
-  ? process.env.CLIENT_URL.split(',').map((origin) => origin.trim()).filter(Boolean)
-  : '*';
-
-app.use(cors({ origin: allowedOrigins }));
+app.use(cors({ origin: getAllowedOrigins() }));
 app.use(express.json());
 
 app.get('/api/health', async (req, res) => {

@@ -1,16 +1,13 @@
 const { Server } = require('socket.io');
 const { verifyJwtToken } = require('../middleware/authMiddleware');
+const { getAllowedOrigins } = require('../config/cors');
 
 let ioInstance = null;
 
 function initSocket(httpServer) {
-  const allowedOrigins = process.env.CLIENT_URL
-    ? process.env.CLIENT_URL.split(',').map((origin) => origin.trim()).filter(Boolean)
-    : '*';
-
   ioInstance = new Server(httpServer, {
     cors: {
-      origin: allowedOrigins,
+      origin: getAllowedOrigins(),
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
     },
   });

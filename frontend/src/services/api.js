@@ -1,4 +1,4 @@
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000').replace(/\/+$/, '');
 const TOKEN_KEY = 'eyerov_token';
 
 export function getToken() {
@@ -11,6 +11,10 @@ export function saveToken(token) {
 
 export function clearToken() {
   localStorage.removeItem(TOKEN_KEY);
+}
+
+export function wakeUpServer() {
+  fetch(`${API_BASE_URL}/api/health`).catch(() => {});
 }
 
 async function request(endpoint, options = {}) {
@@ -26,13 +30,26 @@ async function request(endpoint, options = {}) {
   }
 
   let response;
-  try {
-    response = await fetch(`${API_BASE_URL}${endpoint}`, {
-      ...options,
-      headers,
-    });
-  } catch {
-    throw new Error('Unable to reach the server. Please check that the backend is running.');
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      response = await fetch(`${API_BASE_URL}${endpoint}`, {
+        ...options,
+        headers,
+      });
+
+      if (attempt === 0 && (response.status === 502 || response.status === 503)) {
+        await new Promise((resolve) => setTimeout(resolve, 3000));
+        continue;
+      }
+      break;
+    } catch {
+      if (attempt === 1) {
+        throw new Error(
+          'Unable to reach the server. If it is waking up, please wait a few seconds and try again.'
+        );
+      }
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+    }
   }
 
   const data = await response.json().catch(() => ({}));
